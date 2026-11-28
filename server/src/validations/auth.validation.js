@@ -19,3 +19,16 @@ export const registerSchema = z.object({
   // Validate the organization name
   companyName: z.string().trim().min(2).max(100)
 });
+
+export const loginSchema = z.object({
+  // Validate and normalize the email address
+  email: z.string().trim().toLowerCase().email(),
+
+  // Validate password presence and bcrypt's byte limit
+  password: z
+    .string()
+    .min(1, 'Password is required')
+    .refine((password) => Buffer.byteLength(password, 'utf8') <= 72, {
+      message: 'Password must not exceed 72 bytes'
+    })
+});

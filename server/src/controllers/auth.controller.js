@@ -25,3 +25,43 @@ export const register = async (req, res, next) => {
     next(error);
   }
 };
+
+export const login = async (req, res, next) => {
+  try {
+    // Extract login credentials from the request body
+    const { email, password } = req.body;
+
+    // Call the login service
+    const result = await authService.login({
+      email,
+      password
+    });
+
+    // Send a successful login response
+    return res.status(200).json({
+      success: true,
+      message: 'Login successful',
+      data: result
+    });
+  } catch (error) {
+    // Forward the error to the error handling middleware
+    next(error);
+  }
+};
+
+export const getMe = (req, res) => {
+  // Get the authenticated user
+  const user = req.user;
+
+  // Return the current user data
+  return res.status(200).json({
+    success: true,
+    data: {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      organizationId: user.organizationId
+    }
+  });
+};

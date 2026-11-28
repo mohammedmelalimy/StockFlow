@@ -1,8 +1,9 @@
 import mongoose from 'mongoose';
 import Organization from '../models/organization.model.js';
 import User from '../models/user.model.js';
-import { hashPassword } from '../utils/password.js';
+import { hashPassword , comparePassword } from '../utils/password.js';
 import AppError from '../utils/AppError.js';
+import { generateToken } from '../utils/jwt.util.js';
 
 // Handle new organization and owner registration
 export const register = async ({ name, email, password, companyName }) => {
@@ -54,4 +55,39 @@ export const register = async ({ name, email, password, companyName }) => {
     // Always release the session
     await session.endSession();
   }
-};;
+};
+
+export const login = async ({ email, password }) => {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const user = await User.findOne({
+    email: normalizedEmail
+  }).select('+password');
+
+  if (!user) {
+    throw new AppError('Invalid email or password', 401);
+  }
+
+  const isPasswordValid = await comparePassword(password, user.password);
+
+  if (!isPasswordValid) {
+    throw new AppError('Invalid email or password', 401);
+  }
+
+  if (!user.isActive) {
+    throw new AppError('Access denied', 403);
+  }
+
+  const token = generateToken(user._id);
+
+  return {
+    token,
+    user: {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      organizationId: user.organizationId
+    }
+  };
+};
