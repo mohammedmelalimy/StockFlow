@@ -1,7 +1,9 @@
 import mongoose from 'mongoose';
 import User from '../models/user.model.js';
-import { verifyToken } from '../utils/jwt.util.js';
+import { verifyAccessToken } from '../utils/jwt.util.js';
 import AppError from '../utils/AppError.js';
+import RefreshSession from '../models/refresh-session.model.js';
+
 
 export const authenticate = async (req, res, next) => {
   try {
@@ -21,7 +23,7 @@ export const authenticate = async (req, res, next) => {
     }
 
     // Verify token
-    const decoded = verifyToken(token);
+    const decoded = verifyAccessToken(token);
 
     // Validate user ID
     if (!mongoose.isObjectIdOrHexString(decoded.userId)) {
@@ -38,6 +40,23 @@ export const authenticate = async (req, res, next) => {
     // Check account status
     if (!user.isActive) {
       throw new AppError('Access denied', 403);
+    }
+
+    // Validate the session ID
+    if (!mongoose.isObjectIdOrHexString(decoded.sessionId)) {
+      throw new AppError('Invalid session', 401);
+    }
+
+    // Check whether the session is still active
+    const session = await RefreshSession.findOne({
+      _id: decoded.sessionId,
+      userId: user._id,
+      revokedAt: null,
+      expiresAt: { $gt: new Date() }
+    }).select('_id');
+
+    if (!session) {
+      throw new AppError('Session expired or revoked', 401);
     }
 
     // Attach authenticated user to the request

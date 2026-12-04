@@ -32,3 +32,33 @@ export const loginSchema = z.object({
       message: 'Password must not exceed 72 bytes'
     })
 });
+
+export const refreshSchema = z.object({
+  refreshToken: z
+    .string()
+    .trim()
+    .min(1, 'Refresh token is required')
+    .max(4096, 'Invalid refresh token')
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Invalid email address')
+});
+
+export const verifyOTPSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Invalid email address'),
+
+  otp: z.string().regex(/^\d{6}$/, 'OTP must be 6 digits')
+});
+
+export const resetPasswordSchema = z.object({
+  resetToken: z.string().regex(/^[a-f0-9]{64}$/, 'Invalid reset token'),
+
+  newPassword: z
+    .string()
+    .min(15, 'Password must be at least 15 characters')
+    .refine(
+      (password) => Buffer.byteLength(password, 'utf8') <= 72,
+      'Password must not exceed 72 bytes'
+    )
+});

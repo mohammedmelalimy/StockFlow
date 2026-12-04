@@ -65,3 +65,73 @@ export const getMe = (req, res) => {
     }
   });
 };
+export const refresh = async (req, res, next) => {
+  try {
+    const result = await authService.refresh(req.body);
+
+    res.set('Cache-Control', 'no-store');
+
+    return res.status(200).json({
+      success: true,
+      message: 'Tokens refreshed successfully',
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const logout = async (req, res, next) => {
+  try {
+    await authService.logout(req.body);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Logout successful'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const forgotPassword = async (req, res, next) => {
+  try {
+    await authService.forgotPassword(req.body);
+
+    return res.status(200).json({
+      success: true,
+      message: 'If the account exists, an OTP will be sent'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const verifyOTP = async (req, res, next) => {
+  try {
+    const result = await authService.verifyOTP(req.body);
+
+    res.set('Cache-Control', 'no-store');
+
+    return res.status(200).json({
+      success: true,
+      message: 'OTP verified successfully',
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const resetPassword = async (req, res, next) => {
+  try {
+    await authService.resetPassword(req.body);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Password reset successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
