@@ -65,6 +65,7 @@ export const getMe = (req, res) => {
     }
   });
 };
+
 export const refresh = async (req, res, next) => {
   try {
     const result = await authService.refresh(req.body);
@@ -130,6 +131,19 @@ export const resetPassword = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: 'Password reset successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const changePassword = async (req, res, next) => {
+  try {
+    await authService.changePassword(req.user._id, req.body);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Password changed successfully'
     });
   } catch (error) {
     next(error);

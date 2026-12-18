@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import RegisterForm from '@/features/auth/components/register-form';
 
 export default function RegisterPage() {
@@ -15,7 +16,13 @@ export default function RegisterPage() {
 
       {/* Login navigation */}
       <p className="text-center text-sm text-muted-foreground">
-        Already have an account? <span className="font-semibold text-foreground">Sign in</span>
+        Already have an account?{' '}
+        <Link
+          href="/login"
+          className="cursor-pointer font-semibold text-foreground hover:underline"
+        >
+          Sign in
+        </Link>
       </p>
     </div>
   );

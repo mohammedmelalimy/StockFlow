@@ -11,8 +11,9 @@ import { Label } from '@/components/ui/label';
 
 import { registerSchema, type RegisterFormData } from '../schemas/auth.schema';
 import { useRegister } from '../hooks/use-register';
-
+import { useRouter } from 'next/navigation';
 export default function RegisterForm() {
+  const router = useRouter();
   // Initialize form management and validation
   const {
     register,
@@ -46,6 +47,9 @@ export default function RegisterForm() {
 
         // Display success notification
         toast.success('Account created successfully!');
+
+        // Redirect to the login page
+        router.replace('/login');
       },
 
       onError: (error) => {

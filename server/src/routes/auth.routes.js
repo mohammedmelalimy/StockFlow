@@ -7,7 +7,8 @@ import {
   refreshSchema,
   forgotPasswordSchema,
   verifyOTPSchema,
-  resetPasswordSchema
+  resetPasswordSchema,
+  changePasswordSchema
 } from '../validations/auth.validation.js';
 import { authenticate } from '../middlewares/auth.middleware.js';
 import { rateLimit } from 'express-rate-limit';
@@ -50,6 +51,12 @@ const resetPasswordLimiter = rateLimit({
   message: rateLimitMessage
 });
 
+const changePasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  keyGenerator: (req) => req.user._id.toString(),
+  message: rateLimitMessage
+});
 const router = express.Router();
 
 // Validate registration data before executing the controller
@@ -86,6 +93,14 @@ router.post(
   resetPasswordLimiter,
   validate(resetPasswordSchema),
   authController.resetPassword
+);
+
+router.patch(
+  '/change-password',
+  authenticate,
+  changePasswordLimiter,
+  validate(changePasswordSchema),
+  authController.changePassword
 );
 
 export default router;

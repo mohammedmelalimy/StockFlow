@@ -24,6 +24,22 @@ const refreshSessionSchema = new mongoose.Schema(
     revokedAt: {
       type: Date,
       default: null
+    },
+    previousTokenHash: {
+      type: String,
+      default: null,
+      select: false
+    },
+
+    rotationGraceUntil: {
+      type: Date,
+      default: null
+    },
+
+    rotationResult: {
+      type: String,
+      default: null,
+      select: false
     }
   },
   {

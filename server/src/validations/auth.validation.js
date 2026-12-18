@@ -62,3 +62,26 @@ export const resetPasswordSchema = z.object({
       'Password must not exceed 72 bytes'
     )
 });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, 'Current password is required')
+      .refine(
+        (password) => Buffer.byteLength(password, 'utf8') <= 72,
+        'Password must not exceed 72 bytes'
+      ),
+
+    newPassword: z
+      .string()
+      .min(15, 'Password must be at least 15 characters')
+      .refine(
+        (password) => Buffer.byteLength(password, 'utf8') <= 72,
+        'Password must not exceed 72 bytes'
+      )
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: 'New password must be different from current password',
+    path: ['newPassword']
+  });

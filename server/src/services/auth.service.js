@@ -11,7 +11,8 @@ import {
 import RefreshSession from '../models/refresh-session.model.js';
 import PasswordReset from '../models/password-reset.model.js';
 
-import { hashToken, generateOTP, hashOTP, generateResetToken } from '../utils/token.util.js';
+import { hashToken, generateOTP, hashOTP, generateResetToken ,encryptRotationResult,
+decryptRotationResult } from '../utils/token.util.js';
 
 import { sendOTPEmail } from './email.service.js';
 
@@ -121,10 +122,12 @@ export const login = async ({ email, password }) => {
   };
 };
 
+const ROTATION_GRACE_MS = 15 * 1000;
+
 export const refresh = async ({ refreshToken }) => {
-  // Step 1: Verify the refresh token
   let decoded;
 
+  // 1. Verify refresh token
   try {
     decoded = verifyRefreshToken(refreshToken);
   } catch (error) {
@@ -139,7 +142,6 @@ export const refresh = async ({ refreshToken }) => {
     throw error;
   }
 
-  // Step 2: Validate the token payload
   const { userId, sessionId, jti } = decoded;
 
   if (
@@ -151,19 +153,7 @@ export const refresh = async ({ refreshToken }) => {
     throw new AppError('Invalid refresh token', 401);
   }
 
-  // Step 3: Find the active session
-  const session = await RefreshSession.findOne({
-    _id: sessionId,
-    userId,
-    revokedAt: null,
-    expiresAt: { $gt: new Date() }
-  });
-
-  if (!session) {
-    throw new AppError('Session expired or revoked', 401);
-  }
-
-  // Step 4: Validate the user
+  // 2. Check user
   const user = await User.findById(userId);
 
   if (!user) {
@@ -174,55 +164,100 @@ export const refresh = async ({ refreshToken }) => {
     throw new AppError('Access denied', 403);
   }
 
-  // Step 5: Hash the incoming refresh token
-  const currentTokenHash = hashToken(refreshToken);
+  const incomingTokenHash = hashToken(refreshToken);
 
-  // Step 6: Generate new tokens
-  const newAccessToken = generateAccessToken(user._id, session._id, session.expiresAt);
+  const activeSessionFilter = () => ({
+    _id: sessionId,
+    userId,
+    revokedAt: null,
+    expiresAt: { $gt: new Date() }
+  });
 
-  const newRefreshToken = generateRefreshToken(user._id, session._id, session.expiresAt);
+  // 3. Handle concurrent refresh requests
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const session = await RefreshSession.findOne(activeSessionFilter()).select(
+      '+tokenHash +previousTokenHash +rotationResult'
+    );
 
-  // Step 7: Atomically rotate the refresh token
-  const result = await RefreshSession.updateOne(
-    {
-      _id: session._id,
-      userId,
-      tokenHash: currentTokenHash,
-      revokedAt: null,
-      expiresAt: { $gt: new Date() }
-    },
-    {
-      $set: {
-        tokenHash: hashToken(newRefreshToken)
-      }
+    if (!session) {
+      throw new AppError('Session expired or revoked', 401);
     }
-  );
 
-  // Step 8: Handle token reuse or invalid session
-  if (result.matchedCount === 0) {
-    await RefreshSession.updateOne(
+    const now = Date.now();
+
+    const isCurrentToken = session.tokenHash === incomingTokenHash;
+
+    const isPreviousToken = session.previousTokenHash === incomingTokenHash;
+
+    const isWithinGracePeriod =
+      session.rotationGraceUntil && session.rotationGraceUntil.getTime() > now;
+
+    // 4. Idempotent rotation
+    if ((isCurrentToken || isPreviousToken) && isWithinGracePeriod && session.rotationResult) {
+      console.log('[AUTH] Rotation result reused');
+
+      return decryptRotationResult(session.rotationResult);
+    }
+
+    // 5. Reuse detection
+    if (!isCurrentToken) {
+      const result = await RefreshSession.updateOne(
+        {
+          ...activeSessionFilter(),
+          tokenHash: session.tokenHash
+        },
+        {
+          $set: {
+            revokedAt: new Date(),
+            rotationResult: null
+          }
+        }
+      );
+
+      if (result.matchedCount === 0) {
+        continue;
+      }
+
+      throw new AppError('Invalid refresh token or session revoked', 401);
+    }
+
+    // 6. Generate new tokens
+    const tokens = {
+      accessToken: generateAccessToken(userId, sessionId, session.expiresAt),
+
+      refreshToken: generateRefreshToken(userId, sessionId, session.expiresAt)
+    };
+
+    // 7. Atomic rotation
+    const result = await RefreshSession.updateOne(
       {
-        _id: session._id,
-        userId,
-        tokenHash: { $ne: currentTokenHash },
-        revokedAt: null,
-        expiresAt: { $gt: new Date() }
+        ...activeSessionFilter(),
+        tokenHash: incomingTokenHash
       },
       {
         $set: {
-          revokedAt: new Date()
+          tokenHash: hashToken(tokens.refreshToken),
+
+          previousTokenHash: incomingTokenHash,
+
+          rotationGraceUntil: new Date(now + ROTATION_GRACE_MS),
+
+          rotationResult: encryptRotationResult(tokens)
         }
       }
     );
 
-    throw new AppError('Invalid refresh token or session revoked', 401);
+    if (result.matchedCount === 1) {
+      console.log('[AUTH] Token rotation completed');
+
+      return tokens;
+    }
+
+    // Another request completed the rotation.
+    // Read the session again.
   }
 
-  // Step 9: Return the new tokens
-  return {
-    accessToken: newAccessToken,
-    refreshToken: newRefreshToken
-  };
+  throw new AppError('Unable to refresh session. Please try again', 503);
 };
 
 export const logout = async ({ refreshToken }) => {
@@ -418,6 +453,70 @@ export const resetPassword = async ({ resetToken, newPassword }) => {
       await RefreshSession.updateMany(
         {
           userId: resetRequest.userId,
+          revokedAt: null
+        },
+        {
+          $set: {
+            revokedAt: new Date()
+          }
+        },
+        { session }
+      );
+    });
+  } finally {
+    await session.endSession();
+  }
+};
+
+export const changePassword = async (userId, { currentPassword, newPassword }) => {
+  // Find the current user
+  const user = await User.findById(userId).select('+password');
+
+  if (!user || !user.isActive) {
+    throw new AppError('Access denied', 403);
+  }
+
+  // Verify the current password
+  const isPasswordValid = await comparePassword(currentPassword, user.password);
+
+  if (!isPasswordValid) {
+    throw new AppError('Current password is incorrect', 400);
+  }
+
+  // Hash the new password
+  const hashedPassword = await hashPassword(newPassword);
+
+  // Start a database transaction
+  const session = await mongoose.startSession();
+
+  try {
+    await session.withTransaction(async () => {
+      // Update the user password
+      const result = await User.updateOne(
+        {
+          _id: userId,
+          password: user.password,
+          isActive: true
+        },
+        {
+          $set: {
+            password: hashedPassword
+          }
+        },
+        { session }
+      );
+
+      if (result.matchedCount === 0) {
+        throw new AppError('Unable to change password. Please try again', 409);
+      }
+
+      // Delete existing password reset requests
+      await PasswordReset.deleteOne({ userId }, { session });
+
+      // Revoke all active user sessions
+      await RefreshSession.updateMany(
+        {
+          userId,
           revokedAt: null
         },
         {

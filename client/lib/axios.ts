@@ -1,16 +1,32 @@
 import axios from 'axios';
 
-// Create a centralized Axios instance
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
-
-  // Maximum request duration in milliseconds
-  timeout: 15000,
-
-  // Default request headers
+  baseURL: '/api',
+  timeout: 35000,
   headers: {
     'Content-Type': 'application/json'
   }
 });
+
+// Response interceptor
+api.interceptors.response.use(
+  (response) => response,
+
+  (error) => {
+    if (axios.isAxiosError(error)) {
+      const message = error.response?.data?.message;
+
+      if (typeof message === 'string') {
+        error.message = message;
+      } else if (error.code === 'ECONNABORTED') {
+        error.message = 'Request timed out';
+      } else if (!error.response && !axios.isCancel(error)) {
+        error.message = 'Unable to connect to the server';
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 export default api;
