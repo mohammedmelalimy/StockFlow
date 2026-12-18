@@ -1,0 +1,1506 @@
+{% liquid
+  assign navigation_menu = section.settings.menu
+  assign header_width = section.settings.header_width | default: 92
+  assign desktop_logo_width = section.settings.logo_width | default: 240
+  assign mobile_logo_width = section.settings.mobile_logo_width | default: 150
+
+  assign logo_alt = shop.name | escape
+  if settings.logo.alt != blank
+    assign logo_alt = settings.logo.alt | escape
+  endif
+%}
+
+<header
+  class="pera-ar-header{% if section.settings.sticky_header %} pera-ar-header--sticky{% endif %}"
+  style="
+    --pera-header-width: {{ header_width }}%;
+    --pera-logo-width: {{ desktop_logo_width }}px;
+    --pera-mobile-logo-width: {{ mobile_logo_width }}px;
+  "
+>
+
+  {% if section.settings.show_shipping_bar %}
+    <div class="pera-ar-header__shipping">
+      <div class="pera-ar-header__shipping-track">
+        <span>{{ section.settings.shipping_text }}</span>
+        <span>{{ section.settings.shipping_text }}</span>
+        <span>{{ section.settings.shipping_text }}</span>
+        <span>{{ section.settings.shipping_text }}</span>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="pera-ar-header__main">
+    <div class="pera-ar-header__inner">
+      <div class="pera-ar-header__left">
+        <div class="pera-ar-header__search">
+          <form action="{{ routes.search_url }}" method="get" role="search" class="pera-ar-header__search-form" data-pera-search-form>
+            <input type="hidden" name="type" value="product">
+            <input type="hidden" name="options[prefix]" value="last">
+            <button type="submit" aria-label="Search">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20L16.5 16.5"></path>
+              </svg>
+            </button>
+            <input
+              type="search"
+              name="q"
+              value="{{ search.terms | escape }}"
+              placeholder="{{ section.settings.search_placeholder }}"
+              autocomplete="off"
+              enterkeyhint="search"
+              aria-label="{{ section.settings.search_placeholder | escape }}"
+            >
+          </form>
+
+          <div class="pera-ar-header__predictive" data-pera-search-panel hidden aria-live="polite"></div>
+        </div>
+      </div>
+
+      <button class="pera-ar-header__burger" type="button" aria-label="Open menu" aria-expanded="false" data-pera-menu-open>
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <a class="pera-ar-header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+        {% if settings.logo != blank %}
+          {{ settings.logo
+            | image_url: width: 2400
+            | image_tag:
+              class: 'pera-ar-header__logo-img',
+              widths: '220, 300, 400, 500, 600, 800, 1000, 1200, 1600, 2000, 2400',
+              sizes: '(max-width: 989px) 260px, 650px',
+              alt: logo_alt,
+              loading: 'eager'
+          }}
+        {% else %}
+          <span class="pera-ar-header__logo-text">{{ shop.name }}</span>
+        {% endif %}
+      </a>
+
+      <div class="pera-ar-header__right">
+        <div class="pera-ar-header__desktop-icons">
+          {% if section.settings.show_account_icon %}
+            <a class="pera-ar-header__icon" href="{{ routes.account_url | default: '/account' }}" aria-label="Account">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4.5 21C6 17.7 8.7 16 12 16C15.3 16 18 17.7 19.5 21"></path>
+              </svg>
+            </a>
+          {% endif %}
+
+          <a class="pera-ar-header__icon pera-ar-header__icon--circle pera-ar-header__cart" href="{{ routes.cart_url }}" aria-label="Cart">
+            <svg class="pera-ar-header__cart-svg" viewBox="0 0 20 20" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M16.5131 6H7.48727C7.29999 6 7.11329 6.02105 6.9307 6.06274C5.58464 6.37013 4.74263 7.71051 5.05002 9.05657L5.96345 13.0566C6.2231 14.1936 7.23443 15 8.40071 15H15.5996C16.7659 15 17.7772 14.1936 18.0369 13.0566L18.9503 9.05657C18.992 8.87398 19.0131 8.68729 19.0131 8.5C19.0131 7.11929 17.8938 6 16.5131 6ZM7.37596 8.01255C7.41248 8.00421 7.44982 8 7.48727 8H16.5131C16.7892 8 17.0131 8.22386 17.0131 8.5C17.0131 8.53746 17.0089 8.5748 17.0005 8.61131L16.0871 12.6113C16.0352 12.8387 15.8329 13 15.5996 13H8.40071C8.16745 13 7.96519 12.8387 7.91326 12.6113L6.99982 8.61131C6.93835 8.3421 7.10675 8.07403 7.37596 8.01255Z"></path>
+              <path d="M3.49044 2H2C1.44772 2 1 1.55228 1 1C1 0.447715 1.44772 0 2 0H4.28977C4.75718 0 5.16223 0.323776 5.2652 0.779696L7.97543 12.7797C8.0971 13.3184 7.75902 13.8538 7.2203 13.9754C6.68159 14.0971 6.14624 13.759 6.02457 13.2203L3.49044 2Z"></path>
+              <path d="M10 17.25C10 18.2165 9.2165 19 8.25 19C7.2835 19 6.5 18.2165 6.5 17.25C6.5 16.2835 7.2835 15.5 8.25 15.5C9.2165 15.5 10 16.2835 10 17.25Z"></path>
+              <path d="M17 17.25C17 18.2165 16.2165 19 15.25 19C14.2835 19 13.5 18.2165 13.5 17.25C13.5 16.2835 14.2835 15.5 15.25 15.5C16.2165 15.5 17 16.2835 17 17.25Z"></path>
+            </svg>
+            {% if cart.item_count > 0 %}
+              <span>{{ cart.item_count }}</span>
+            {% endif %}
+          </a>
+        </div>
+      </div>
+
+      <div class="pera-ar-header__mobile-icons">
+        {% if section.settings.show_search_icon %}
+          <button type="button" aria-label="Search" data-pera-mobile-search-open>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20L16.5 16.5"></path>
+            </svg>
+          </button>
+        {% endif %}
+        <a class="pera-ar-header__cart" href="{{ routes.cart_url }}" aria-label="Cart">
+          <svg class="pera-ar-header__cart-svg" viewBox="0 0 20 20" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M16.5131 6H7.48727C7.29999 6 7.11329 6.02105 6.9307 6.06274C5.58464 6.37013 4.74263 7.71051 5.05002 9.05657L5.96345 13.0566C6.2231 14.1936 7.23443 15 8.40071 15H15.5996C16.7659 15 17.7772 14.1936 18.0369 13.0566L18.9503 9.05657C18.992 8.87398 19.0131 8.68729 19.0131 8.5C19.0131 7.11929 17.8938 6 16.5131 6ZM7.37596 8.01255C7.41248 8.00421 7.44982 8 7.48727 8H16.5131C16.7892 8 17.0131 8.22386 17.0131 8.5C17.0131 8.53746 17.0089 8.5748 17.0005 8.61131L16.0871 12.6113C16.0352 12.8387 15.8329 13 15.5996 13H8.40071C8.16745 13 7.96519 12.8387 7.91326 12.6113L6.99982 8.61131C6.93835 8.3421 7.10675 8.07403 7.37596 8.01255Z"></path>
+              <path d="M3.49044 2H2C1.44772 2 1 1.55228 1 1C1 0.447715 1.44772 0 2 0H4.28977C4.75718 0 5.16223 0.323776 5.2652 0.779696L7.97543 12.7797C8.0971 13.3184 7.75902 13.8538 7.2203 13.9754C6.68159 14.0971 6.14624 13.759 6.02457 13.2203L3.49044 2Z"></path>
+              <path d="M10 17.25C10 18.2165 9.2165 19 8.25 19C7.2835 19 6.5 18.2165 6.5 17.25C6.5 16.2835 7.2835 15.5 8.25 15.5C9.2165 15.5 10 16.2835 10 17.25Z"></path>
+              <path d="M17 17.25C17 18.2165 16.2165 19 15.25 19C14.2835 19 13.5 18.2165 13.5 17.25C13.5 16.2835 14.2835 15.5 15.25 15.5C16.2165 15.5 17 16.2835 17 17.25Z"></path>
+            </svg>
+          {% if cart.item_count > 0 %}
+            <span>{{ cart.item_count }}</span>
+          {% endif %}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="pera-ar-header__nav" aria-label="Main menu">
+    <div class="pera-ar-header__nav-inner">
+      {% for link in navigation_menu.links %}
+        <div class="pera-ar-header__nav-item">
+          <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>
+            {{ link.title | escape }}{% if link.links != blank %} <span aria-hidden="true">⌄</span>{% endif %}
+          </a>
+          {% if link.links != blank %}
+            <div class="pera-ar-header__dropdown">
+              {% for child_link in link.links %}
+                <a href="{{ child_link.url | escape }}"{% if child_link.current %} aria-current="page"{% endif %}>{{ child_link.title | escape }}</a>
+                {% if child_link.links != blank %}
+                  <div class="pera-ar-header__nav-nested">
+                    {% for grandchild_link in child_link.links %}
+                      <a href="{{ grandchild_link.url | escape }}"{% if grandchild_link.current %} aria-current="page"{% endif %}>{{ grandchild_link.title | escape }}</a>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <button class="pera-ar-header__search-backdrop" type="button" aria-label="Close search results" data-pera-search-close></button>
+
+  <div class="pera-ar-header__overlay" data-pera-menu-close></div>
+
+  <aside class="pera-ar-header__drawer" aria-hidden="true" data-pera-menu-drawer>
+    <div class="pera-ar-header__drawer-top">
+      <a href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+        {% if settings.logo != blank %}
+          {{ settings.logo
+            | image_url: width: 1200
+            | image_tag:
+              class: 'pera-ar-header__drawer-logo',
+              widths: '160, 220, 300, 400, 600, 800, 1000, 1200',
+              sizes: '190px',
+              alt: logo_alt,
+              loading: 'eager'
+          }}
+        {% else %}
+          <span>{{ shop.name }}</span>
+        {% endif %}
+      </a>
+
+      <button type="button" aria-label="Close menu" data-pera-menu-close>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <form action="{{ routes.search_url }}" method="get" role="search" class="pera-ar-header__drawer-search" data-pera-search-form>
+      <input type="hidden" name="type" value="product">
+      <input type="hidden" name="options[prefix]" value="last">
+      <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ section.settings.search_placeholder }}" autocomplete="off" enterkeyhint="search">
+      <button type="submit" aria-label="Search">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20L16.5 16.5"></path>
+        </svg>
+      </button>
+    </form>
+
+    <div class="pera-ar-header__predictive pera-ar-header__predictive--drawer" data-pera-search-panel hidden aria-live="polite"></div>
+
+    <nav class="pera-ar-header__drawer-nav" aria-label="Mobile menu">
+      {% for link in navigation_menu.links %}
+        {% if link.links != blank %}
+          <div class="pera-ar-header__drawer-group" data-pera-drawer-group>
+            <button class="pera-ar-header__drawer-toggle" type="button" aria-expanded="false" data-pera-submenu-toggle>
+              <span>{{ link.title | escape }}</span>
+              <span class="pera-ar-header__drawer-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="pera-ar-header__drawer-submenu">
+              {% liquid
+                assign parent_url_in_children = false
+                for child_link in link.links
+                  if child_link.url == link.url
+                    assign parent_url_in_children = true
+                    break
+                  endif
+                endfor
+              %}
+              {% if link.url != blank and link.url != '#' and parent_url_in_children == false %}
+                <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>View All {{ link.title | escape }}</a>
+              {% endif %}
+              {% for child_link in link.links %}
+                <a href="{{ child_link.url | escape }}"{% if child_link.current %} aria-current="page"{% endif %}>{{ child_link.title | escape }}</a>
+                {% if child_link.links != blank %}
+                  <div class="pera-ar-header__nav-nested">
+                    {% for grandchild_link in child_link.links %}
+                      <a href="{{ grandchild_link.url | escape }}"{% if grandchild_link.current %} aria-current="page"{% endif %}>{{ grandchild_link.title | escape }}</a>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+  </aside>
+</header>
+
+<script>
+  (() => {
+    const initPeraHeaders = () => {
+      document.querySelectorAll('.pera-ar-header').forEach((header) => {
+        if (header.dataset.peraHeaderReady === 'true') return;
+        header.dataset.peraHeaderReady = 'true';
+
+        const drawer = header.querySelector('[data-pera-menu-drawer]');
+        const burger = header.querySelector('[data-pera-menu-open]');
+
+        const openDrawer = () => {
+          header.classList.add('is-open');
+          drawer && drawer.setAttribute('aria-hidden', 'false');
+
+          if (burger) {
+            burger.setAttribute('aria-expanded', 'true');
+            burger.setAttribute('aria-label', 'Close menu');
+          }
+
+          header.querySelectorAll('[data-pera-search-panel]').forEach((panel) => {
+            panel.hidden = true;
+          });
+
+          header.classList.remove('is-search-active');
+          document.documentElement.classList.add('pera-ar-lock');
+        };
+
+        const closeDrawer = () => {
+          header.classList.remove('is-open');
+          drawer && drawer.setAttribute('aria-hidden', 'true');
+
+          if (burger) {
+            burger.setAttribute('aria-expanded', 'false');
+            burger.setAttribute('aria-label', 'Open menu');
+          }
+
+          document.documentElement.classList.remove('pera-ar-lock');
+
+          header.querySelectorAll('[data-pera-search-panel]').forEach((panel) => {
+            panel.hidden = true;
+          });
+
+          header.querySelectorAll('[data-pera-drawer-group].is-active').forEach((group) => {
+            group.classList.remove('is-active');
+            const button = group.querySelector('[data-pera-submenu-toggle]');
+            button && button.setAttribute('aria-expanded', 'false');
+          });
+
+          header.classList.remove('is-search-active');
+        };
+
+        const getSearchPanel = (form) => {
+          const wrapperPanel = form.parentElement && form.parentElement.querySelector('[data-pera-search-panel]');
+          if (wrapperPanel && wrapperPanel !== form) return wrapperPanel;
+          const nextPanel = form.nextElementSibling;
+          return nextPanel && nextPanel.matches('[data-pera-search-panel]') ? nextPanel : null;
+        };
+
+        const setSearchActiveState = () => {
+          const hasVisibleSearchPanel = Array.from(header.querySelectorAll('[data-pera-search-panel]')).some((panel) => {
+            return !panel.hidden && panel.innerHTML.trim();
+          });
+
+          header.classList.toggle('is-search-active', hasVisibleSearchPanel);
+        };
+
+        const hideSearchPanel = (panel, shouldClear = false) => {
+          if (!panel) return;
+          panel.hidden = true;
+          if (shouldClear) panel.innerHTML = '';
+          setSearchActiveState();
+        };
+
+        const clearSearchPanel = (panel) => {
+          hideSearchPanel(panel, true);
+        };
+
+        const closeAllSearchPanels = () => {
+          header.querySelectorAll('[data-pera-search-panel]').forEach((panel) => {
+            hideSearchPanel(panel, false);
+          });
+        };
+
+        const buildSearchUrl = (term) => {
+          const url = new URL({{ routes.search_url | json }}, window.location.origin);
+          url.searchParams.set('type', 'product');
+          url.searchParams.set('options[prefix]', 'last');
+          url.searchParams.set('q', term);
+          return url.toString();
+        };
+
+        const renderPredictiveProducts = (panel, products, term) => {
+          if (!panel) return;
+          panel.innerHTML = '';
+
+          const title = document.createElement('div');
+          title.className = 'pera-ar-header__predictive-heading';
+          title.textContent = products.length ? 'Products' : 'No products found';
+          panel.appendChild(title);
+
+          if (products.length) {
+            products.slice(0, 6).forEach((product) => {
+              const link = document.createElement('a');
+              link.className = 'pera-ar-header__predictive-item';
+              link.href = product.url || buildSearchUrl(term);
+
+              const imageBox = document.createElement('span');
+              imageBox.className = 'pera-ar-header__predictive-image';
+
+              const imageUrl = product.featured_image && product.featured_image.url;
+              if (imageUrl) {
+                const image = document.createElement('img');
+                image.src = imageUrl;
+                image.alt = product.featured_image.alt || product.title || '';
+                image.loading = 'lazy';
+                imageBox.appendChild(image);
+              }
+
+              const content = document.createElement('span');
+              content.className = 'pera-ar-header__predictive-content';
+
+              const productTitle = document.createElement('span');
+              productTitle.className = 'pera-ar-header__predictive-title';
+              productTitle.textContent = product.title || '';
+              content.appendChild(productTitle);
+
+              if (product.price) {
+                const price = document.createElement('span');
+                price.className = 'pera-ar-header__predictive-price';
+                price.textContent = product.price;
+                content.appendChild(price);
+              }
+
+              link.appendChild(imageBox);
+              link.appendChild(content);
+              panel.appendChild(link);
+            });
+          }
+
+          const viewAll = document.createElement('a');
+          viewAll.className = 'pera-ar-header__predictive-view-all';
+          viewAll.href = buildSearchUrl(term);
+          viewAll.textContent = products.length ? `View all results for “${term}”` : `Search for “${term}”`;
+          panel.appendChild(viewAll);
+
+          panel.hidden = false;
+          setSearchActiveState();
+        };
+
+        header.querySelectorAll('[data-pera-search-form]').forEach((form) => {
+          if (form.dataset.peraSearchReady === 'true') return;
+          form.dataset.peraSearchReady = 'true';
+
+          const searchInput = form.querySelector('input[name="q"]');
+          const searchPanel = getSearchPanel(form);
+          let searchTimer;
+          let currentController;
+
+          form.addEventListener('submit', (event) => {
+            const searchTerm = searchInput ? searchInput.value.trim() : '';
+
+            if (!searchTerm) {
+              event.preventDefault();
+              searchInput && searchInput.focus();
+              clearSearchPanel(searchPanel);
+              return;
+            }
+
+            searchInput.value = searchTerm;
+          });
+
+          if (!searchInput || !searchPanel) return;
+
+          searchInput.addEventListener('input', () => {
+            const term = searchInput.value.trim();
+            window.clearTimeout(searchTimer);
+
+            if (currentController) {
+              currentController.abort();
+              currentController = null;
+            }
+
+            if (term.length < 2) {
+              clearSearchPanel(searchPanel);
+              return;
+            }
+
+            searchTimer = window.setTimeout(() => {
+              currentController = new AbortController();
+
+              const rootUrl = (window.Shopify && Shopify.routes && Shopify.routes.root) ? Shopify.routes.root : '/';
+              const suggestUrl = `${rootUrl}search/suggest.json?q=${encodeURIComponent(term)}&resources[type]=product&resources[limit]=6&resources[options][unavailable_products]=last`;
+
+              fetch(suggestUrl, {
+                signal: currentController.signal,
+                headers: { 'Accept': 'application/json' }
+              })
+                .then((response) => response.ok ? response.json() : Promise.reject(response))
+                .then((data) => {
+                  const products = (((data || {}).resources || {}).results || {}).products || [];
+                  renderPredictiveProducts(searchPanel, products, term);
+                })
+                .catch((error) => {
+                  if (error && error.name === 'AbortError') return;
+                  clearSearchPanel(searchPanel);
+                });
+            }, 180);
+          });
+
+          searchInput.addEventListener('focus', () => {
+            if (!searchPanel.innerHTML.trim()) return;
+            searchPanel.hidden = false;
+            setSearchActiveState();
+          });
+        });
+
+        header.addEventListener('click', (event) => {
+          const searchCloseButton = event.target.closest('[data-pera-search-close]');
+          if (searchCloseButton && header.contains(searchCloseButton)) {
+            event.preventDefault();
+            closeAllSearchPanels();
+            return;
+          }
+
+          const mobileSearchButton = event.target.closest('[data-pera-mobile-search-open]');
+          if (mobileSearchButton && header.contains(mobileSearchButton)) {
+            event.preventDefault();
+            openDrawer();
+
+            window.setTimeout(() => {
+              const drawerSearchInput = header.querySelector('.pera-ar-header__drawer-search input[name="q"]');
+              drawerSearchInput && drawerSearchInput.focus();
+            }, 240);
+
+            return;
+          }
+
+          const openButton = event.target.closest('[data-pera-menu-open]');
+          if (openButton && header.contains(openButton)) {
+            event.preventDefault();
+
+            if (header.classList.contains('is-open')) {
+              closeDrawer();
+            } else {
+              openDrawer();
+            }
+
+            return;
+          }
+
+          const closeButton = event.target.closest('[data-pera-menu-close]');
+          if (closeButton && header.contains(closeButton)) {
+            event.preventDefault();
+            closeDrawer();
+            return;
+          }
+
+          const submenuToggle = event.target.closest('[data-pera-submenu-toggle]');
+          if (submenuToggle && header.contains(submenuToggle)) {
+            event.preventDefault();
+
+            const currentGroup = submenuToggle.closest('[data-pera-drawer-group]');
+            const isOpen = submenuToggle.getAttribute('aria-expanded') === 'true';
+
+            header.querySelectorAll('[data-pera-drawer-group].is-active').forEach((group) => {
+              if (group === currentGroup) return;
+              group.classList.remove('is-active');
+              const button = group.querySelector('[data-pera-submenu-toggle]');
+              button && button.setAttribute('aria-expanded', 'false');
+            });
+
+            currentGroup && currentGroup.classList.toggle('is-active', !isOpen);
+            submenuToggle.setAttribute('aria-expanded', String(!isOpen));
+          }
+        });
+      });
+    };
+
+    initPeraHeaders();
+
+    if (!window.peraHeaderGlobalEventsReady) {
+      window.peraHeaderGlobalEventsReady = true;
+
+      document.addEventListener('shopify:section:load', initPeraHeaders);
+
+      document.addEventListener('click', (event) => {
+        document.querySelectorAll('.pera-ar-header').forEach((header) => {
+          if (header.contains(event.target)) return;
+          header.querySelectorAll('[data-pera-search-panel]').forEach((panel) => {
+            panel.hidden = true;
+          });
+          header.classList.remove('is-search-active');
+        });
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+
+        document.querySelectorAll('.pera-ar-header').forEach((header) => {
+          const drawer = header.querySelector('[data-pera-menu-drawer]');
+          const burger = header.querySelector('[data-pera-menu-open]');
+
+          header.classList.remove('is-open');
+          drawer && drawer.setAttribute('aria-hidden', 'true');
+
+          if (burger) {
+            burger.setAttribute('aria-expanded', 'false');
+            burger.setAttribute('aria-label', 'Open menu');
+          }
+
+          header.querySelectorAll('[data-pera-search-panel]').forEach((panel) => {
+            panel.hidden = true;
+          });
+
+          header.querySelectorAll('[data-pera-drawer-group].is-active').forEach((group) => {
+            group.classList.remove('is-active');
+            const button = group.querySelector('[data-pera-submenu-toggle]');
+            button && button.setAttribute('aria-expanded', 'false');
+          });
+
+          header.classList.remove('is-search-active');
+        });
+
+        document.documentElement.classList.remove('pera-ar-lock');
+      });
+    }
+  })();
+</script>
+
+<style>
+  html.pera-ar-lock,
+  html.pera-ar-lock body {
+    overflow: hidden;
+  }
+
+  .pera-ar-header {
+    --pera-brown: #3f3429;
+    --pera-gold: #b99067;
+    --pera-cream: #f4f0eb;
+    --pera-line: rgba(63, 52, 41, 0.12);
+    --pera-logo-scale: 2.45;
+    --pera-mobile-logo-scale: 1.75;
+
+    position: relative;
+    z-index: 900;
+    width: 100%;
+    background: #ffffff;
+    color: var(--pera-brown);
+    border-bottom: 1px solid var(--pera-line);
+    padding:8px 8px;
+  }
+
+  .pera-ar-header--sticky {
+    position: sticky;
+    top: 0;
+  }
+
+  .pera-ar-header a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pera-ar-header svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pera-ar-header .pera-ar-header__cart-svg {
+    width: 21px;
+    height: 21px;
+    display: block;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .pera-ar-header .pera-ar-header__cart-svg path {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .pera-ar-header__main {
+    position: relative;
+    z-index: 520;
+    min-height: 70px;
+    background: #ffffff;
+    overflow: visible;
+  }
+
+  .pera-ar-header__inner {
+    width: min(var(--pera-header-width), 1500px);
+    min-height: 70px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(420px, 1fr) auto minmax(220px, 1fr);
+    align-items: center;
+    gap: clamp(18px, 2.5vw, 42px);
+  }
+
+  .pera-ar-header__left {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+
+  .pera-ar-header__right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .pera-ar-header__desktop-icons {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: 0 0 auto;
+  }
+
+  .pera-ar-header__icon,
+  .pera-ar-header__mobile-icons a,
+  .pera-ar-header__mobile-icons button {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+  }
+
+  .pera-ar-header__mobile-icons button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--pera-brown);
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .pera-ar-header__icon--circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    background: var(--pera-cream);
+  }
+
+  .pera-ar-header__cart {
+    position: relative;
+  }
+
+  .pera-ar-header__cart span {
+    position: absolute;
+    top: -5px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--pera-brown);
+    color: #ffffff;
+    font-size: 10px;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .pera-ar-header__logo {
+    position: relative;
+    z-index: 5;
+    width: 132px;
+    max-width: 132px;
+    height: 70px;
+    max-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    justify-self: center;
+  }
+
+  .pera-ar-header__logo-img {
+    width: var(--pera-logo-width);
+    max-width: var(--pera-logo-width);
+    max-height: 58px;
+    height: auto;
+    display: block;
+    object-fit: contain;
+    image-rendering: auto;
+    transform: scale(var(--pera-logo-scale));
+    transform-origin: center center;
+    backface-visibility: hidden;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .pera-ar-header__logo-text {
+    color: var(--pera-gold);
+    font-size: 30px;
+    font-weight: 650;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .pera-ar-header__search {
+    position: relative;
+    z-index: 980;
+    flex: 1 1 390px;
+    min-width: 240px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .pera-ar-header__search-form {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 390px);
+    min-height: 40px;
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    align-items: center;
+    border-radius: 999px;
+    background: #f1efec;
+    overflow: hidden;
+  }
+
+  .pera-ar-header__search-form button,
+  .pera-ar-header__drawer-search button {
+    border: 0;
+    background: transparent;
+    color: var(--pera-brown);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .pera-ar-header__search-form button {
+    height: 40px;
+  }
+
+  .pera-ar-header__search-form input {
+    width: 100%;
+    height: 40px;
+    border: 0;
+    outline: 0;
+    padding: 0 18px 0 0;
+    background: transparent;
+    color: var(--pera-brown);
+    font: inherit;
+    font-size: 15px;
+  }
+
+  .pera-ar-header__search-form input::placeholder,
+  .pera-ar-header__drawer-search input::placeholder {
+    color: rgba(63, 52, 41, 0.48);
+  }
+
+  .pera-ar-header__predictive[hidden] {
+    display: none !important;
+  }
+
+  .pera-ar-header__predictive {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    z-index: 990;
+    width: min(460px, calc(100vw - 32px));
+    max-height: min(430px, calc(100vh - 190px));
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid rgba(63, 52, 41, 0.1);
+    border-radius: 22px;
+    background: #ffffff;
+    color: var(--pera-brown);
+    box-shadow: 0 28px 80px rgba(30, 22, 15, 0.26);
+  }
+
+  .pera-ar-header__predictive-heading {
+    padding: 8px 10px 10px;
+    color: var(--pera-gold);
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .pera-ar-header__predictive-item {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border-radius: 14px;
+    transition: background 160ms ease;
+  }
+
+  .pera-ar-header__predictive-item:hover {
+    background: #fbf8f3;
+  }
+
+  .pera-ar-header__predictive-image {
+    width: 58px;
+    height: 58px;
+    display: block;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f4f0eb;
+  }
+
+  .pera-ar-header__predictive-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .pera-ar-header__predictive-content {
+    min-width: 0;
+    display: grid;
+    gap: 5px;
+  }
+
+  .pera-ar-header__predictive-title {
+    display: block;
+    overflow: hidden;
+    color: var(--pera-brown);
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.28;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .pera-ar-header__predictive-price {
+    color: #7a6756;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .pera-ar-header__predictive-view-all {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--pera-brown);
+    color: #ffffff !important;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .pera-ar-header__nav {
+    position: relative;
+    z-index: 120;
+    overflow: visible;
+    background: #ffffff;
+    border-top: 1px solid var(--pera-line);
+  }
+
+  .pera-ar-header__nav-inner {
+    width: min(var(--pera-header-width), 1500px);
+    min-height: 40px;
+    margin: 0 auto;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: clamp(16px, 2vw, 30px);
+    overflow: visible;
+  }
+
+  .pera-ar-header__nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .pera-ar-header__nav-item > a {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding-inline: 2px;
+    font-size: clamp(13px, 0.95vw, 15px);
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.18s ease;
+  }
+
+  .pera-ar-header__nav-item > a span {
+    margin-left: -1px;
+    font-size: 11px;
+    line-height: 1;
+    transform: translateY(1px);
+  }
+
+  .pera-ar-header__nav-inner a:hover,
+  .pera-ar-header__nav-inner a.is-active,
+  .pera-ar-header__nav-item:hover > a,
+  .pera-ar-header__nav-item:focus-within > a {
+    color: var(--pera-gold);
+  }
+
+  .pera-ar-header__dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 120;
+    min-width: 245px;
+    margin-top: 0;
+    padding: 8px;
+    border: 1px solid var(--pera-line);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 24px 60px rgba(63, 52, 41, 0.12);
+    transform: translateY(6px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 180ms ease, visibility 180ms ease, transform 180ms ease;
+  }
+
+  .pera-ar-header__dropdown::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -8px;
+    height: 8px;
+  }
+
+  .pera-ar-header__dropdown a {
+    display: block;
+    padding: 11px 13px;
+    border-radius: 11px;
+    font-size: 14px;
+    color: #7a6756;
+    white-space: nowrap;
+  }
+
+  .pera-ar-header__dropdown a:hover,
+  .pera-ar-header__dropdown a.is-active {
+    background: #fbf8f3;
+    color: var(--pera-brown);
+  }
+
+  .pera-ar-header__nav-item:hover .pera-ar-header__dropdown,
+  .pera-ar-header__nav-item:focus-within .pera-ar-header__dropdown {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .pera-ar-header__shipping {
+    height: 27px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: #6f5946;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .pera-ar-header__shipping-track {
+    display: flex;
+    width: max-content;
+    animation: peraHeaderMarquee 22s linear infinite;
+  }
+
+  .pera-ar-header__shipping span {
+    flex: 0 0 auto;
+    padding-inline: 46px;
+    white-space: nowrap;
+  }
+
+  @keyframes peraHeaderMarquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .pera-ar-header__burger,
+  .pera-ar-header__mobile-icons {
+    display: none;
+  }
+
+  .pera-ar-header__mobile-icons button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .pera-ar-header__search-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 210;
+    border: 0;
+    background: transparent;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 180ms ease, visibility 180ms ease;
+  }
+
+  .pera-ar-header.is-search-active .pera-ar-header__search-backdrop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .pera-ar-header.is-open .pera-ar-header__search-backdrop {
+    display: none;
+  }
+
+  .pera-ar-header__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 180ms ease, visibility 180ms ease;
+  }
+
+  .pera-ar-header__drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 310;
+    width: min(86vw, 390px);
+    height: 100dvh;
+    padding: 20px;
+    background: #ffffff;
+    transform: translateX(-100%);
+    transition: transform 220ms ease;
+    overflow-y: auto;
+  }
+
+  .pera-ar-header.is-open .pera-ar-header__overlay {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .pera-ar-header.is-open .pera-ar-header__drawer {
+    transform: translateX(0);
+  }
+
+  .pera-ar-header__drawer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+
+  .pera-ar-header__drawer-logo {
+    width: 190px;
+    max-width: 70%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+  }
+
+  .pera-ar-header__drawer-top button {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    background: #fbf8f3;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    color: var(--pera-brown);
+    cursor: pointer;
+  }
+
+  .pera-ar-header__drawer-search {
+    display: grid;
+    grid-template-columns: 1fr 44px;
+    align-items: center;
+    margin-bottom: 20px;
+    border-radius: 999px;
+    background: #f1efec;
+    overflow: hidden;
+  }
+
+  .pera-ar-header__drawer-search input {
+    min-height: 48px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 0 0 0 16px;
+    color: var(--pera-brown);
+    font: inherit;
+  }
+
+  .pera-ar-header__drawer-search button {
+    height: 48px;
+  }
+
+  .pera-ar-header__predictive--drawer {
+    position: static;
+    width: 100%;
+    margin: -8px 0 18px;
+    box-shadow: none;
+  }
+
+  .pera-ar-header__drawer-nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pera-ar-header__drawer-nav > a,
+  .pera-ar-header__drawer-toggle {
+    width: 100%;
+    min-height: 51px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    border-bottom: 1px solid var(--pera-line);
+    background: transparent;
+    color: var(--pera-brown);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pera-ar-header__drawer-plus {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: #fbf8f3;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .pera-ar-header__drawer-group.is-active .pera-ar-header__drawer-plus {
+    background: var(--pera-brown);
+    color: #ffffff;
+  }
+
+  .pera-ar-header__drawer-submenu {
+    max-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: max-height 220ms ease;
+  }
+
+  .pera-ar-header__drawer-group.is-active .pera-ar-header__drawer-submenu {
+    max-height: 360px;
+  }
+
+  .pera-ar-header__drawer-submenu a {
+    width: 100%;
+    display: block;
+    padding: 9px 0 9px 14px;
+    border-bottom: 1px solid var(--pera-line);
+    color: #7a6756;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  @media screen and (max-width: 989px) {
+    .pera-ar-header__main {
+      min-height: 68px;
+    }
+
+    .pera-ar-header__inner {
+      width: min(100% - 28px, 520px);
+      min-height: 68px;
+      grid-template-columns: 44px minmax(0, 1fr) 76px;
+      gap: 10px;
+    }
+
+    .pera-ar-header__left,
+    .pera-ar-header__right,
+    .pera-ar-header__desktop-icons,
+    .pera-ar-header__search,
+    .pera-ar-header__nav {
+      display: none;
+    }
+
+    .pera-ar-header__burger {
+      position: relative;
+      z-index: 10;
+      width: 42px;
+      height: 42px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      justify-self: start;
+    }
+
+    .pera-ar-header__burger span {
+      width: 28px;
+      height: 1.7px;
+      background: #1c1c1c;
+      display: block;
+    }
+
+    .pera-ar-header__logo {
+      width: 96px;
+      max-width: 96px;
+      height: 68px;
+      max-height: 68px;
+      justify-self: center;
+    }
+
+    .pera-ar-header__logo-img {
+      width: var(--pera-mobile-logo-width);
+      max-width: var(--pera-mobile-logo-width);
+      max-height: 54px;
+      transform: scale(var(--pera-mobile-logo-scale));
+      pointer-events: none;
+    }
+
+    .pera-ar-header__mobile-icons {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 18px;
+    }
+
+    .pera-ar-header__mobile-icons a,
+    .pera-ar-header__mobile-icons button {
+      width: 28px;
+      height: 28px;
+    }
+
+    .pera-ar-header__shipping {
+      height: 32px;
+      font-size: 13px;
+    }
+  }
+
+  /* PERA mobile drawer fix: burger toggles close + search icon hidden on mobile */
+  @media screen and (max-width: 989px) {
+    .pera-ar-header [data-pera-mobile-search-open] {
+      display: none !important;
+    }
+
+    .pera-ar-header__mobile-icons {
+      gap: 0;
+    }
+
+    .pera-ar-header__burger span {
+      transform-origin: center;
+      transition: transform 180ms ease, opacity 180ms ease;
+    }
+
+    .pera-ar-header.is-open .pera-ar-header__burger span:nth-child(1) {
+      transform: translateY(7.7px) rotate(45deg);
+    }
+
+    .pera-ar-header.is-open .pera-ar-header__burger span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .pera-ar-header.is-open .pera-ar-header__burger span:nth-child(3) {
+      transform: translateY(-7.7px) rotate(-45deg);
+    }
+  }
+
+
+
+  /* PERA mobile drawer visual cleanup: drawer above header + clean fullscreen on phones */
+  @media screen and (max-width: 989px) {
+    .pera-ar-header [data-pera-mobile-search-open] {
+      display: none !important;
+    }
+
+    .pera-ar-header__inner {
+      grid-template-columns: 44px minmax(0, 1fr) 44px !important;
+    }
+
+    .pera-ar-header__mobile-icons {
+      gap: 0 !important;
+    }
+
+    .pera-ar-header__main {
+      z-index: 520;
+    }
+
+    .pera-ar-header__overlay {
+      z-index: 9980 !important;
+      background: rgba(0, 0, 0, 0.24);
+    }
+
+    .pera-ar-header__drawer {
+      z-index: 9990 !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: min(92vw, 410px) !important;
+      max-width: 410px !important;
+      height: 100dvh !important;
+      padding: 18px 18px 26px !important;
+      background: #ffffff !important;
+      box-shadow: 24px 0 70px rgba(30, 22, 15, 0.18);
+    }
+
+    .pera-ar-header__drawer-top {
+      min-height: 58px;
+      margin-bottom: 18px !important;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--pera-line);
+    }
+
+    .pera-ar-header__drawer-logo {
+      width: 150px !important;
+      max-width: 150px !important;
+    }
+
+    .pera-ar-header__drawer-top button {
+      width: 42px !important;
+      height: 42px !important;
+      background: #fbf8f3 !important;
+      border: 1px solid rgba(63, 52, 41, 0.08) !important;
+    }
+
+    .pera-ar-header__drawer-search {
+      margin: 0 0 18px !important;
+      background: #f1efec !important;
+    }
+
+    .pera-ar-header__drawer-nav > a,
+    .pera-ar-header__drawer-toggle {
+      min-height: 52px;
+      font-size: 15px;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .pera-ar-header__overlay {
+      display: none !important;
+    }
+
+    .pera-ar-header__drawer {
+      width: 100vw !important;
+      max-width: none !important;
+      box-shadow: none !important;
+    }
+  }
+
+  /* Dynamic menu: indent third-level links and allow long mobile submenus to scroll. */
+  .pera-ar-header__nav-nested {
+    margin-inline-start: 13px;
+    border-inline-start: 1px solid var(--pera-line);
+  }
+
+  .pera-ar-header__drawer-group.is-active .pera-ar-header__drawer-submenu {
+    overflow-y: auto;
+  }
+
+</style>
+
+{% schema %}
+{
+  "name": "PERA Ariika clean header",
+  "tag": "header",
+  "class": "pera-ar-header-section",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Category menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "range",
+      "id": "header_width",
+      "label": "Header content width",
+      "min": 80,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 92
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Desktop logo width",
+      "min": 90,
+      "max": 500,
+      "step": 5,
+      "unit": "px",
+      "default": 240
+    },
+{
+  "type": "range",
+  "id": "mobile_logo_width",
+  "label": "Mobile logo width",
+  "min": 100,
+  "max": 200,
+  "step": 1,
+  "unit": "px",
+  "default": 148
+},
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder",
+      "default": "What are you looking for?"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search_icon",
+      "label": "Show mobile search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account_icon",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_header",
+      "label": "Sticky header",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Shipping strip"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_shipping_bar",
+      "label": "Show shipping strip",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "shipping_text",
+      "label": "Shipping text",
+      "default": "Free shipping on selected orders"
+    }
+  ],
+  "presets": [
+    {
+      "name": "PERA Ariika clean header"
+    }
+  ]
+}
+{% endschema %}
